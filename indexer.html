@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Synchronisation GoodDelivery ↔ Colivry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --primary: #29c76f;
+      --primary-dark: #22a85a;
+      --primary-light: rgba(41, 199, 111, 0.1);
+      --secondary: #3b82f6;
+      --secondary-light: rgba(59, 130, 246, 0.1);
+      --danger: #ef4444;
+      --danger-light: rgba(239, 68, 68, 0.1);
+      --text-dark: #1f2933;
+      --text-light: #f5f7fa;
+      --border: #d5d9e2;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --code-bg: #f0f4ff;
+      --output-bg: #0f172a;
+      --output-text: #f8fafc;
+    }
+
+    [data-theme="dark"] {
+      --primary: #29c76f;
+      --primary-dark: #2dd87a;
+      --primary-light: rgba(41, 199, 111, 0.15);
+      --secondary: #60a5fa;
+      --secondary-light: rgba(59, 130, 246, 0.15);
+      --text-dark: #f5f7fa;
+      --text-light: #1f2933;
+      --border: #374151;
+      --bg: #111827;
+      --card-bg: #1f2937;
+      --code-bg: rgba(41, 199, 111, 0.15);
+      --output-bg: #0a0e14;
+      --output-text: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 24px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      box-shadow: 0 25px 45px rgba(15, 23, 42, 0.12);
+      padding: 32px;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    [data-theme="dark"] .card {
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-weight: 600;
+      font-size: 20px;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .badge.secondary {
+      background: var(--secondary-light);
+      color: var(--secondary);
+    }
+
+    .badge.danger {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .theme-toggle {
+      background: var(--primary-light);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-toggle:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: #4c566a;
+    }
+
+    input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--card-bg);
+      color: var(--text-dark);
+      transition: all 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 15px;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn.secondary {
+      background: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+    }
+
+    .btn.secondary:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .status.pending {
+      background: #fff5db;
+      color: #ad6800;
+    }
+
+    .status.success {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .status.error {
+      background: #fdeaea;
+      color: #b42318;
+    }
+
+    .status.info {
+      background: var(--secondary-light);
+      color: var(--secondary);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--primary-light);
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sync-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 2s infinite;
+    }
+
+    .sync-indicator.active {
+      background: var(--primary);
+    }
+
+    .sync-indicator.inactive {
+      background: #9ca3af;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .mapping-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mapping-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .mapping-item select {
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+
+    .log-container {
+      max-height: 400px;
+      overflow-y: auto;
+      background: var(--output-bg);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: var(--output-text);
+      margin-top: 16px;
+    }
+
+    .log-entry {
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .log-entry.success {
+      border-left: 3px solid var(--primary);
+    }
+
+    .log-entry.error {
+      border-left: 3px solid var(--danger);
+    }
+
+    .log-entry.info {
+      border-left: 3px solid var(--secondary);
+    }
+
+    .log-time {
+      color: #94a3b8;
+      margin-right: 8px;
+    }
+
+    .id-mapping {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .id-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .id-pair input {
+      font-size: 14px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #4c566a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    code {
+      background: var(--code-bg);
+      color: var(--primary-dark);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+    }
+
+    [data-theme="dark"] code {
+      color: var(--primary);
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Configuration Panel -->
+    <div class="card">
+      <div class="header">
+        <div>
+          <h1>Synchronisation GoodDelivery ↔ Colivry</h1>
+          <p style="margin: 8px 0 0; color: #4c566a; font-size: 14px;">
+            Synchronisation automatique des statuts entre les deux systèmes
+          </p>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="18" height="18">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="theme-text">Mode sombre</span>
+        </button>
+      </div>
+
+      <!-- Colivry Authentication -->
+      <section>
+        <h2>Authentification Colivry</h2>
+        <form id="colivry-auth-form">
+          <label>
+            Nom d'utilisateur
+            <input type="text" id="colivry-username" required />
+          </label>
+          <label>
+            Mot de passe
+            <input type="password" id="colivry-password" required />
+          </label>
+          <button type="submit" class="btn primary">Se connecter à Colivry</button>
+        </form>
+        <div id="colivry-status" class="status" style="display: none;"></div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- GoodDelivery Configuration -->
+      <section>
+        <h2>Configuration GoodDelivery</h2>
+        <form id="gooddelivery-config-form">
+          <label>
+            API Key
+            <input type="text" id="gd-api-key" value="85e98bb0051601102905a0cea35139cf" required />
+          </label>
+          <label>
+            Secret Key
+            <input type="password" id="gd-secret-key" value="4533f2f48c8e642baf0fd350cbdb645a" required />
+          </label>
+          <label>
+            Webhook URL (pour recevoir les mises à jour)
+            <input type="text" id="gd-webhook-url" placeholder="https://votre-serveur.com/sync_webhook_receiver.php" />
+          </label>
+          <button type="submit" class="btn secondary">Enregistrer Configuration</button>
+        </form>
+        <div id="gd-status" class="status" style="display: none;"></div>
+        
+        <div class="section-divider" style="margin: 24px 0;"></div>
+        
+        <!-- PHP Webhook Receiver Setup -->
+        <div style="padding: 20px; background: var(--primary-light); border-radius: 12px; border-left: 4px solid var(--primary);">
+          <h3 style="margin-top: 0;">📥 Récepteur Webhook PHP</h3>
+          <p style="font-size: 14px; color: #4c566a; margin-bottom: 16px;">
+            Pour recevoir les webhooks de GoodDelivery, vous devez déployer le fichier PHP sur votre serveur.
+            Le fichier <code>sync_webhook_receiver.php</code> est disponible dans ce répertoire.
+          </p>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="button" class="btn primary" id="download-php-file">Télécharger le fichier PHP</button>
+            <button type="button" class="btn secondary" id="generate-php-config">Générer avec configuration</button>
+            <button type="button" class="btn" id="view-php-instructions">Voir les instructions</button>
+          </div>
+          <div id="php-instructions" style="display: none; margin-top: 16px; padding: 16px; background: var(--card-bg); border-radius: 8px; font-size: 13px;">
+            <strong>Instructions de déploiement:</strong>
+            <ol style="margin: 12px 0; padding-left: 20px;">
+              <li>Téléchargez le fichier <code>sync_webhook_receiver.php</code></li>
+              <li>Ouvrez le fichier et remplacez <code>YOUR_COLIVRY_ACCESS_TOKEN</code> par votre token Colivry</li>
+              <li>Uploadez le fichier sur votre serveur web (PHP 7.4+)</li>
+              <li>Assurez-vous que le fichier est accessible via HTTPS</li>
+              <li>Configurez le webhook dans GoodDelivery avec l'URL complète (ex: <code>https://votre-serveur.com/sync_webhook_receiver.php</code>)</li>
+              <li>Vérifiez les permissions d'écriture pour les fichiers de log (<code>colivry_api_log.txt</code>, <code>gooddelivery_webhook_log.txt</code>)</li>
+            </ol>
+            <p style="margin-top: 12px;"><strong>Note:</strong> Le script essaie automatiquement plusieurs endpoints Colivry (PUT /orders/{id}/status, PUT /orders/{id}, PATCH /orders/{id}) pour assurer la compatibilité.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Status Mapping -->
+      <section>
+        <h2>Mapping des Statuts</h2>
+        <p style="font-size: 14px; color: #4c566a; margin-bottom: 16px;">
+          Configurez la correspondance entre les statuts GoodDelivery et Colivry
+        </p>
+        <div class="mapping-grid" id="status-mapping"></div>
+        <button type="button" class="btn primary" id="save-mapping" style="margin-top: 16px;">Enregistrer le Mapping</button>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- ID Mapping -->
+      <section>
+        <h2>Correspondance des IDs</h2>
+        <p style="font-size: 14px; color: #4c566a; margin-bottom: 16px;">
+          Associez les IDs GoodDelivery (GDD-*) avec les IDs Colivry (CLV-*).<br/>
+          <strong>Bons de sortie (Colivry)</strong> ↔ <strong>Ramassage (GoodDelivery)</strong><br/>
+          <strong>Colis (Colivry)</strong> ↔ <strong>Liste Colis (GoodDelivery)</strong>
+        </p>
+        <div class="id-mapping" id="id-mapping">
+          <div class="id-pair">
+            <input type="text" placeholder="ID GoodDelivery (ex: GDD-29112025-3366050)" />
+            <input type="text" placeholder="ID Colivry (ex: CLV-20251128103713862)" />
+          </div>
+        </div>
+        <button type="button" class="btn secondary" id="add-id-pair" style="margin-top: 12px;">+ Ajouter une correspondance</button>
+        <button type="button" class="btn primary" id="save-id-mapping" style="margin-top: 12px;">Enregistrer les Correspondances</button>
+        <button type="button" class="btn secondary" id="load-from-colivry" style="margin-top: 12px; margin-left: 12px;">Charger depuis Colivry</button>
+      </section>
+    </div>
+
+    <!-- Sync Panel -->
+    <div class="card">
+      <div class="header">
+        <h2>Contrôle de Synchronisation</h2>
+      </div>
+
+      <!-- Sync Status -->
+      <div class="sync-status">
+        <div class="sync-indicator inactive" id="sync-indicator"></div>
+        <div>
+          <strong id="sync-status-text">Synchronisation inactive</strong>
+          <p style="margin: 4px 0 0; font-size: 13px; color: #4c566a;" id="sync-status-desc">
+            Connectez-vous à Colivry pour activer la synchronisation
+          </p>
+        </div>
+      </div>
+
+      <!-- Statistics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-synced">0</div>
+          <div class="stat-label">Synchronisés</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-failed">0</div>
+          <div class="stat-label">Échecs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-pending">0</div>
+          <div class="stat-label">En attente</div>
+        </div>
+      </div>
+
+      <!-- Sync Controls -->
+      <div style="margin-top: 24px;">
+        <button class="btn primary" id="start-sync" disabled>Démarrer la Synchronisation</button>
+        <button class="btn" id="stop-sync" disabled style="margin-left: 12px;">Arrêter</button>
+        <button class="btn secondary" id="test-webhook" style="margin-left: 12px;">Tester Webhook</button>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- Sync Logs -->
+      <section>
+        <h3>Journal de Synchronisation</h3>
+        <div class="log-container" id="sync-logs">
+          <div class="log-entry info">
+            <span class="log-time">[Système]</span>
+            En attente de connexion...
+          </div>
+        </div>
+        <button class="btn" id="clear-logs" style="margin-top: 12px;">Effacer les logs</button>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Webhook Testing -->
+      <section>
+        <h3>Test de Webhook</h3>
+        <p style="font-size: 14px; color: #4c566a; margin-bottom: 16px;">
+          Testez la synchronisation en simulant un webhook depuis GoodDelivery
+        </p>
+        <form id="webhook-test-form" style="display: grid; gap: 12px;">
+          <label>
+            ID Colivry (code)
+            <input type="text" id="test-colivry-id" placeholder="CLV-20251128103713862" />
+          </label>
+          <label>
+            Statut GoodDelivery
+            <select id="test-gd-status">
+              <option value="">Sélectionner un statut...</option>
+            </select>
+          </label>
+          <label>
+            Note (optionnel)
+            <textarea id="test-note" rows="2" placeholder="Note additionnelle..."></textarea>
+          </label>
+          <button type="submit" class="btn primary">Envoyer Webhook de Test</button>
+        </form>
+        <div id="webhook-test-status" class="status" style="display: none; margin-top: 12px;"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // Theme management
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeText = document.getElementById("theme-text");
+    const html = document.documentElement;
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem("theme") || "light";
+      html.setAttribute("data-theme", savedTheme);
+      updateThemeText(savedTheme);
+    }
+
+    function updateThemeText(theme) {
+      themeText.textContent = theme === "dark" ? "Mode clair" : "Mode sombre";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const currentTheme = html.getAttribute("data-theme");
+      const newTheme = currentTheme === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", newTheme);
+      localStorage.setItem("theme", newTheme);
+      updateThemeText(newTheme);
+    });
+
+    initTheme();
+
+    // Constants
+    const COLIVRY_API_BASE = "https://www.colivry.co/api/v1";
+    const GOODDELIVERY_API_BASE = "https://api.gooddelivery.com"; // Adjust if needed
+
+    // GoodDelivery statuses
+    const GOODDELIVERY_STATUSES = [
+      "2 ème jours sans réponse",
+      "Pas de réponse",
+      "3 ème jours sans réponse",
+      "Ajouté",
+      "Annulé",
+      "Annuler",
+      "Change",
+      "Changement adresse",
+      "Changement destinataire",
+      "client en voyage",
+      "confirmer",
+      "Demande de retour",
+      "Demande de suivi",
+      "En attente",
+      "En attente de retour",
+      "En cours",
+      "En voyage",
+      "Endomagé",
+      "Expédié",
+      "Faux destination",
+      "Hors zone",
+      "Injoignable",
+      "Interessé",
+      "La poste de maroc",
+      "Livré",
+      "livre(facture)",
+      "Mise en distribution",
+      "Pas de réponse",
+      "Pas de réponse 1 jour",
+      "Pas de réponse 2 fois",
+      "Pas de réponse 3 fois",
+      "Pas de réponse après le déplacement",
+      "Perdu",
+      "Prèt pour expédition",
+      "Programmé",
+      "ramasse",
+      "ramasser en agence",
+      "Reçu par livreur",
+      "Refusé",
+      "Remboursé",
+      "Reporté",
+      "Retirer du stock",
+      "Retour client expédié",
+      "Retour client reçu",
+      "Retour livreur expédié",
+      "Retour livreur non reçu",
+      "Retourné",
+      "Retourné vers agence oujda",
+      "Retourné vers agence Tanger",
+      "Retourné vers agence Tétouan",
+      "retourner vers agence kech",
+      "retourner vers agence marrakech"
+    ];
+
+    // Colivry statuses (matching PHP webhook receiver)
+    const COLIVRY_STATUSES = [
+      "new",
+      "shipped",
+      "in_progress",
+      "delivered",
+      "to-return",
+      "returned",
+      "canceled",
+      "refunded",
+      "change-address",
+      "pending",
+      "confirmed",
+      "ready_for_shipment",
+      "out_for_delivery",
+      "scheduled",
+      "pickup_at_agency",
+      "returned_to_agency",
+      "return_shipped",
+      "return_received",
+      "return_shipped_by_driver",
+      "return_not_received_by_driver",
+      "removed_from_stock",
+      "return_requested",
+      "awaiting_return",
+      "refused",
+      "damaged",
+      "lost",
+      "wrong_address",
+      "out_of_zone",
+      "unreachable",
+      "no_answer",
+      "rescheduled",
+      "recipient_traveling",
+      "tracking_requested",
+      "change_requested",
+      "address_change",
+      "recipient_change",
+      "interested",
+      "post_office_transfer"
+    ];
+
+    // Default status mappings (matching PHP webhook receiver)
+    const DEFAULT_STATUS_MAPPING = {
+      "Livré": "delivered",
+      "livre(facture)": "delivered",
+      "Remboursé": "refunded",
+      "Expédié": "shipped",
+      "Prèt pour expédition": "ready_for_shipment",
+      "Reçu par livreur": "out_for_delivery",
+      "En cours": "in_progress",
+      "Mise en distribution": "out_for_delivery",
+      "Programmé": "scheduled",
+      "Ajouté": "new",
+      "ramasse": "pickup_at_agency",
+      "ramasser en agence": "pickup_at_agency",
+      "Retourné vers agence oujda": "returned_to_agency",
+      "Retourné vers agence Tanger": "returned_to_agency",
+      "Retourné vers agence Tétouan": "returned_to_agency",
+      "retourner vers agence kech": "returned_to_agency",
+      "retourner vers agence marrakech": "returned_to_agency",
+      "Retourné": "returned",
+      "Retour client expédié": "return_shipped",
+      "Retour client reçu": "return_received",
+      "Retour livreur expédié": "return_shipped_by_driver",
+      "Retour livreur non reçu": "return_not_received_by_driver",
+      "Retirer du stock": "removed_from_stock",
+      "Demande de retour": "return_requested",
+      "En attente de retour": "awaiting_return",
+      "Annulé": "canceled",
+      "Annuler": "canceled",
+      "Refusé": "refused",
+      "Endomagé": "damaged",
+      "Perdu": "lost",
+      "Faux destination": "wrong_address",
+      "Hors zone": "out_of_zone",
+      "Injoignable": "unreachable",
+      "Pas de réponse": "no_answer",
+      "Pas de réponse 1 jour": "no_answer",
+      "Pas de réponse 2 fois": "no_answer",
+      "Pas de réponse 3 fois": "no_answer",
+      "Pas de réponse après le déplacement": "no_answer",
+      "2 ème jours sans réponse": "no_answer",
+      "3 ème jours sans réponse": "no_answer",
+      "Reporté": "rescheduled",
+      "client en voyage": "recipient_traveling",
+      "confirmer": "confirmed",
+      "Demande de suivi": "tracking_requested",
+      "En attente": "pending",
+      "Change": "change_requested",
+      "Changement adresse": "address_change",
+      "Changement destinataire": "recipient_change",
+      "Interessé": "interested",
+      "La poste de maroc": "post_office_transfer"
+    };
+
+    // State
+    let colivryToken = null;
+    let colivrySession = null;
+    let goodDeliveryConfig = null;
+    let statusMapping = {};
+    let idMapping = {};
+    let syncInterval = null;
+    let stats = {
+      synced: 0,
+      failed: 0,
+      pending: 0
+    };
+
+    // Initialize status mapping UI
+    function initStatusMapping() {
+      const container = document.getElementById("status-mapping");
+      container.innerHTML = "";
+
+      GOODDELIVERY_STATUSES.forEach(gdStatus => {
+        const item = document.createElement("div");
+        item.className = "mapping-item";
+        
+        const gdLabel = document.createElement("span");
+        gdLabel.textContent = gdStatus;
+        gdLabel.style.fontWeight = "500";
+        
+        const select = document.createElement("select");
+        select.dataset.gdStatus = gdStatus;
+        
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "-- Sélectionner --";
+        select.appendChild(defaultOption);
+        
+        COLIVRY_STATUSES.forEach(cvStatus => {
+          const option = document.createElement("option");
+          option.value = cvStatus;
+          option.textContent = cvStatus;
+          if (statusMapping[gdStatus] === cvStatus) {
+            option.selected = true;
+          }
+          select.appendChild(option);
+        });
+        
+        // Custom mapping option
+        const customOption = document.createElement("option");
+        customOption.value = "custom";
+        customOption.textContent = "Personnalisé...";
+        select.appendChild(customOption);
+        
+        item.appendChild(gdLabel);
+        item.appendChild(select);
+        container.appendChild(item);
+      });
+      
+      // Populate test webhook status select
+      const testSelect = document.getElementById("test-gd-status");
+      testSelect.innerHTML = '<option value="">Sélectionner un statut...</option>';
+      GOODDELIVERY_STATUSES.forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        testSelect.appendChild(option);
+      });
+    }
+
+    // Load saved mappings
+    function loadMappings() {
+      const savedStatusMapping = localStorage.getItem("statusMapping");
+      if (savedStatusMapping) {
+        statusMapping = JSON.parse(savedStatusMapping);
+      } else {
+        // Use default mappings if none saved
+        statusMapping = { ...DEFAULT_STATUS_MAPPING };
+      }
+      
+      const savedIdMapping = localStorage.getItem("idMapping");
+      if (savedIdMapping) {
+        idMapping = JSON.parse(savedIdMapping);
+      }
+      
+      const savedConfig = localStorage.getItem("goodDeliveryConfig");
+      if (savedConfig) {
+        goodDeliveryConfig = JSON.parse(savedConfig);
+        document.getElementById("gd-api-key").value = goodDeliveryConfig.apiKey || "";
+        document.getElementById("gd-secret-key").value = goodDeliveryConfig.secretKey || "";
+        document.getElementById("gd-webhook-url").value = goodDeliveryConfig.webhookUrl || "";
+      }
+    }
+
+    // Save mappings
+    function saveMappings() {
+      // Collect status mappings
+      const selects = document.querySelectorAll("#status-mapping select");
+      statusMapping = {};
+      selects.forEach(select => {
+        const gdStatus = select.dataset.gdStatus;
+        const cvStatus = select.value;
+        if (cvStatus && cvStatus !== "custom") {
+          statusMapping[gdStatus] = cvStatus;
+        }
+      });
+      
+      localStorage.setItem("statusMapping", JSON.stringify(statusMapping));
+      addLog("Mapping des statuts enregistré", "success");
+    }
+
+    // Add ID pair
+    document.getElementById("add-id-pair").addEventListener("click", () => {
+      const container = document.getElementById("id-mapping");
+      const pair = document.createElement("div");
+      pair.className = "id-pair";
+      pair.innerHTML = `
+        <input type="text" placeholder="ID GoodDelivery (ex: GDD-29112025-3366050)" />
+        <input type="text" placeholder="ID Colivry (ex: CLV-20251128103713862)" />
+        <button type="button" class="btn" style="grid-column: 1 / -1; margin-top: 8px;" onclick="this.parentElement.remove()">Supprimer</button>
+      `;
+      container.appendChild(pair);
+    });
+
+    // Save ID mappings
+    document.getElementById("save-id-mapping").addEventListener("click", () => {
+      const pairs = document.querySelectorAll("#id-mapping .id-pair");
+      idMapping = {};
+      pairs.forEach(pair => {
+        const inputs = pair.querySelectorAll("input");
+        const gdId = inputs[0].value.trim();
+        const cvId = inputs[1].value.trim();
+        if (gdId && cvId) {
+          idMapping[gdId] = cvId;
+        }
+      });
+      
+      localStorage.setItem("idMapping", JSON.stringify(idMapping));
+      addLog(`${Object.keys(idMapping).length} correspondances d'IDs enregistrées`, "success");
+    });
+
+    // Load IDs from Colivry
+    document.getElementById("load-from-colivry").addEventListener("click", async () => {
+      if (!colivryToken) {
+        addLog("Veuillez d'abord vous connecter à Colivry", "error");
+        return;
+      }
+      
+      addLog("Chargement des IDs depuis Colivry...", "info");
+      
+      try {
+        // Fetch orders
+        const ordersResponse = await fetch(`${COLIVRY_API_BASE}/orders?limit=100`, {
+          headers: {
+            Authorization: `Bearer ${colivryToken}`,
+            Accept: "application/json",
+          },
+        });
+        
+        // Fetch exit vouchers
+        const vouchersResponse = await fetch(`${COLIVRY_API_BASE}/exit-vouchers?limit=100`, {
+          headers: {
+            Authorization: `Bearer ${colivryToken}`,
+            Accept: "application/json",
+          },
+        });
+        
+        const container = document.getElementById("id-mapping");
+        container.innerHTML = "";
+        
+        let count = 0;
+        
+        if (ordersResponse.ok) {
+          const ordersData = await ordersResponse.json();
+          if (ordersData.data && Array.isArray(ordersData.data)) {
+            ordersData.data.forEach(order => {
+              if (order.key) {
+                const pair = createIdPair("", order.key, "Colis");
+                container.appendChild(pair);
+                count++;
+              }
+            });
+          }
+        }
+        
+        if (vouchersResponse.ok) {
+          const vouchersData = await vouchersResponse.json();
+          if (vouchersData.data && Array.isArray(vouchersData.data)) {
+            vouchersData.data.forEach(voucher => {
+              if (voucher.key) {
+                const pair = createIdPair("", voucher.key, "Bon de sortie");
+                container.appendChild(pair);
+                count++;
+              }
+            });
+          }
+        }
+        
+        addLog(`${count} IDs chargés depuis Colivry. Remplissez les IDs GoodDelivery correspondants.`, "success");
+      } catch (error) {
+        addLog(`Erreur lors du chargement: ${error.message}`, "error");
+      }
+    });
+
+    // Helper to create ID pair element
+    function createIdPair(gdId, cvId, label = "") {
+      const pair = document.createElement("div");
+      pair.className = "id-pair";
+      pair.innerHTML = `
+        <input type="text" placeholder="ID GoodDelivery (ex: GDD-29112025-3366050)" value="${gdId}" />
+        <input type="text" placeholder="ID Colivry (ex: CLV-20251128103713862)" value="${cvId}" ${label ? `title="${label}"` : ""} />
+        ${label ? `<small style="grid-column: 1 / -1; font-size: 12px; color: #4c566a;">${label}</small>` : ""}
+        <button type="button" class="btn" style="grid-column: 1 / -1; margin-top: 8px;" onclick="this.parentElement.remove()">Supprimer</button>
+      `;
+      return pair;
+    }
+
+    // Colivry authentication
+    document.getElementById("colivry-auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("colivry-username").value.trim();
+      const password = document.getElementById("colivry-password").value.trim();
+      const statusEl = document.getElementById("colivry-status");
+      
+      statusEl.style.display = "block";
+      statusEl.textContent = "Connexion en cours...";
+      statusEl.className = "status pending";
+      
+      try {
+        const response = await fetch(`${COLIVRY_API_BASE}/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ username, password }),
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Erreur ${response.status}: ${await response.text()}`);
+        }
+        
+        const payload = await response.json();
+        colivryToken = payload.accessToken || payload.token || payload.access_token;
+        
+        if (!colivryToken) {
+          throw new Error("Aucun accessToken retourné");
+        }
+        
+        // Get user data
+        const userResponse = await fetch(`${COLIVRY_API_BASE}/user`, {
+          headers: {
+            Authorization: `Bearer ${colivryToken}`,
+            Accept: "application/json",
+          },
+        });
+        
+        if (userResponse.ok) {
+          colivrySession = await userResponse.json();
+        }
+        
+        statusEl.textContent = `✓ Connecté à Colivry (${colivrySession?.user_data?.first_name || username})`;
+        statusEl.className = "status success";
+        
+        document.getElementById("start-sync").disabled = false;
+        updateSyncStatus(true);
+        addLog("Connexion Colivry réussie", "success");
+      } catch (error) {
+        statusEl.textContent = `✗ Erreur: ${error.message}`;
+        statusEl.className = "status error";
+        addLog(`Erreur connexion Colivry: ${error.message}`, "error");
+      }
+    });
+
+    // GoodDelivery configuration
+    document.getElementById("gooddelivery-config-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      goodDeliveryConfig = {
+        apiKey: document.getElementById("gd-api-key").value.trim(),
+        secretKey: document.getElementById("gd-secret-key").value.trim(),
+        webhookUrl: document.getElementById("gd-webhook-url").value.trim(),
+      };
+      
+      localStorage.setItem("goodDeliveryConfig", JSON.stringify(goodDeliveryConfig));
+      
+      const statusEl = document.getElementById("gd-status");
+      statusEl.style.display = "block";
+      statusEl.textContent = "✓ Configuration GoodDelivery enregistrée";
+      statusEl.className = "status success";
+      addLog("Configuration GoodDelivery enregistrée", "success");
+    });
+
+    // Save mapping
+    document.getElementById("save-mapping").addEventListener("click", saveMappings);
+
+    // Start sync
+    document.getElementById("start-sync").addEventListener("click", () => {
+      if (!colivryToken) {
+        addLog("Veuillez d'abord vous connecter à Colivry", "error");
+        return;
+      }
+      
+      updateSyncStatus(true, true);
+      document.getElementById("start-sync").disabled = true;
+      document.getElementById("stop-sync").disabled = false;
+      
+      // Start polling for changes (simulating webhook)
+      syncInterval = setInterval(() => {
+        checkGoodDeliveryUpdates();
+      }, 30000); // Check every 30 seconds
+      
+      addLog("Synchronisation démarrée (vérification toutes les 30s)", "info");
+      checkGoodDeliveryUpdates(); // Initial check
+    });
+
+    // Stop sync
+    document.getElementById("stop-sync").addEventListener("click", () => {
+      if (syncInterval) {
+        clearInterval(syncInterval);
+        syncInterval = null;
+      }
+      
+      updateSyncStatus(false);
+      document.getElementById("start-sync").disabled = false;
+      document.getElementById("stop-sync").disabled = true;
+      addLog("Synchronisation arrêtée", "info");
+    });
+
+    // Test webhook
+    document.getElementById("test-webhook").addEventListener("click", () => {
+      const testData = {
+        code: "GDD-29112025-3366050",
+        status: "Livré",
+        date_report: new Date().toISOString(),
+        note: "Test de synchronisation"
+      };
+      
+      handleGoodDeliveryWebhook(testData);
+      addLog("Test webhook déclenché", "info");
+    });
+
+    // Webhook test form
+    document.getElementById("webhook-test-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const colivryId = document.getElementById("test-colivry-id").value.trim();
+      const gdStatus = document.getElementById("test-gd-status").value;
+      const note = document.getElementById("test-note").value.trim();
+      
+      if (!colivryId || !gdStatus) {
+        const statusEl = document.getElementById("webhook-test-status");
+        statusEl.style.display = "block";
+        statusEl.textContent = "Veuillez remplir tous les champs requis";
+        statusEl.className = "status error";
+        return;
+      }
+      
+      const testData = {
+        code: colivryId,
+        status: gdStatus,
+        date_report: new Date().toISOString(),
+        note: note || "Test de synchronisation depuis l'interface"
+      };
+      
+      const statusEl = document.getElementById("webhook-test-status");
+      statusEl.style.display = "block";
+      statusEl.textContent = "Envoi du webhook de test...";
+      statusEl.className = "status pending";
+      
+      try {
+        await handleGoodDeliveryWebhook(testData);
+        statusEl.textContent = "✓ Webhook de test envoyé avec succès";
+        statusEl.className = "status success";
+      } catch (error) {
+        statusEl.textContent = `✗ Erreur: ${error.message}`;
+        statusEl.className = "status error";
+      }
+    });
+
+    // Check for GoodDelivery updates
+    async function checkGoodDeliveryUpdates() {
+      if (!goodDeliveryConfig || !colivryToken) return;
+      
+      try {
+        // In a real implementation, this would fetch from GoodDelivery API
+        // For now, we simulate webhook events
+        addLog("Vérification des mises à jour GoodDelivery...", "info");
+        
+        // This is where you would call GoodDelivery API to get status changes
+        // For demonstration, we'll use the webhook handler directly
+      } catch (error) {
+        addLog(`Erreur lors de la vérification: ${error.message}`, "error");
+        stats.failed++;
+        updateStats();
+      }
+    }
+
+    // Handle webhook from GoodDelivery
+    async function handleGoodDeliveryWebhook(data) {
+      if (!data.code || !data.status) {
+        addLog("Données webhook invalides", "error");
+        return;
+      }
+      
+      const gdId = data.code;
+      const gdStatus = data.status;
+      const cvId = idMapping[gdId];
+      
+      if (!cvId) {
+        addLog(`ID Colivry non trouvé pour ${gdId}`, "error");
+        stats.pending++;
+        updateStats();
+        return;
+      }
+      
+      const mappedStatus = statusMapping[gdStatus];
+      if (!mappedStatus) {
+        addLog(`Statut "${gdStatus}" non mappé pour ${gdId}`, "error");
+        stats.pending++;
+        updateStats();
+        return;
+      }
+      
+      // Determine entity type based on ID pattern or fetch from Colivry
+      // GoodDelivery: "ramassage" maps to Colivry "exit-vouchers" (Bons de sortie)
+      // GoodDelivery: "Liste Colis" maps to Colivry "orders" (Colis)
+      let entityType = "order"; // Default to order
+      
+      // Try to determine from ID pattern or fetch entity info
+      if (gdId.includes("RAM") || gdId.includes("RAMASSAGE") || gdId.includes("BON")) {
+        entityType = "exit-voucher";
+      } else {
+        // Try to fetch from Colivry to determine type
+        try {
+          const orderCheck = await fetch(`${COLIVRY_API_BASE}/orders/${cvId}`, {
+            headers: {
+              Authorization: `Bearer ${colivryToken}`,
+              Accept: "application/json",
+            },
+          });
+          
+          if (!orderCheck.ok) {
+            // Try exit-voucher
+            const voucherCheck = await fetch(`${COLIVRY_API_BASE}/exit-vouchers?key=${cvId}`, {
+              headers: {
+                Authorization: `Bearer ${colivryToken}`,
+                Accept: "application/json",
+              },
+            });
+            
+            if (voucherCheck.ok) {
+              entityType = "exit-voucher";
+            }
+          }
+        } catch (e) {
+          // Fallback: assume order
+          addLog(`Impossible de déterminer le type d'entité pour ${cvId}, utilisation par défaut: order`, "info");
+        }
+      }
+      
+      try {
+        await updateColivryStatus(cvId, mappedStatus, entityType, data);
+        addLog(`✓ ${gdId} → ${cvId}: ${gdStatus} → ${mappedStatus}`, "success");
+        stats.synced++;
+        updateStats();
+      } catch (error) {
+        addLog(`✗ Erreur mise à jour ${cvId}: ${error.message}`, "error");
+        stats.failed++;
+        updateStats();
+      }
+    }
+
+    // Update Colivry status
+    async function updateColivryStatus(cvId, status, entityType, webhookData) {
+      if (!colivryToken) {
+        throw new Error("Non connecté à Colivry");
+      }
+      
+      // Map status to Colivry API format
+      let endpoint = "";
+      let method = "PATCH";
+      let body = {};
+      
+      if (entityType === "order") {
+        // For orders, try PATCH first, fallback to PUT
+        endpoint = `/orders/${cvId}`;
+        body = {
+          status: status,
+          state: status, // Some APIs use 'state' instead of 'status'
+          note: webhookData.note || `Synchronisé depuis GoodDelivery: ${webhookData.status}`,
+          date_report: webhookData.date_report || new Date().toISOString()
+        };
+      } else if (entityType === "exit-voucher") {
+        // For exit vouchers (Bons de sortie)
+        endpoint = `/exit-vouchers/${cvId}`;
+        body = {
+          status: status,
+          state: status,
+          note: webhookData.note || `Synchronisé depuis GoodDelivery: ${webhookData.status}`,
+          date_report: webhookData.date_report || new Date().toISOString()
+        };
+      } else if (entityType === "pickup-request") {
+        endpoint = `/pickup-requests/${cvId}`;
+        body = {
+          status: status,
+          note: webhookData.note || `Synchronisé depuis GoodDelivery: ${webhookData.status}`
+        };
+      }
+      
+      // Try PATCH first
+      let response = await fetch(`${COLIVRY_API_BASE}${endpoint}`, {
+        method: method,
+        headers: {
+          Authorization: `Bearer ${colivryToken}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      
+      // If PATCH fails, try PUT
+      if (!response.ok && response.status === 405) {
+        method = "PUT";
+        response = await fetch(`${COLIVRY_API_BASE}${endpoint}`, {
+          method: method,
+          headers: {
+            Authorization: `Bearer ${colivryToken}`,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+      }
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`API Colivry: ${response.status} - ${errorText}`);
+      }
+      
+      return await response.json();
+    }
+
+    // Add log entry
+    function addLog(message, type = "info") {
+      const logsContainer = document.getElementById("sync-logs");
+      const entry = document.createElement("div");
+      entry.className = `log-entry ${type}`;
+      
+      const time = new Date().toLocaleTimeString("fr-FR");
+      entry.innerHTML = `<span class="log-time">[${time}]</span>${message}`;
+      
+      logsContainer.insertBefore(entry, logsContainer.firstChild);
+      
+      // Keep only last 100 entries
+      while (logsContainer.children.length > 100) {
+        logsContainer.removeChild(logsContainer.lastChild);
+      }
+    }
+
+    // Update sync status
+    function updateSyncStatus(active, running = false) {
+      const indicator = document.getElementById("sync-indicator");
+      const statusText = document.getElementById("sync-status-text");
+      const statusDesc = document.getElementById("sync-status-desc");
+      
+      if (running) {
+        indicator.className = "sync-indicator active";
+        statusText.textContent = "Synchronisation active";
+        statusDesc.textContent = "Surveillance des mises à jour en cours...";
+      } else if (active) {
+        indicator.className = "sync-indicator";
+        statusText.textContent = "Prêt à synchroniser";
+        statusDesc.textContent = "Connecté à Colivry, cliquez sur 'Démarrer' pour activer";
+      } else {
+        indicator.className = "sync-indicator inactive";
+        statusText.textContent = "Synchronisation inactive";
+        statusDesc.textContent = "Connectez-vous à Colivry pour activer la synchronisation";
+      }
+    }
+
+    // Update statistics
+    function updateStats() {
+      document.getElementById("stat-synced").textContent = stats.synced;
+      document.getElementById("stat-failed").textContent = stats.failed;
+      document.getElementById("stat-pending").textContent = stats.pending;
+    }
+
+    // Clear logs
+    document.getElementById("clear-logs").addEventListener("click", () => {
+      document.getElementById("sync-logs").innerHTML = "";
+      addLog("Journal effacé", "info");
+    });
+
+    // Initialize
+    loadMappings();
+    initStatusMapping();
+    updateStats();
+    
+    // Webhook endpoint simulation (for testing)
+    window.simulateWebhook = function(gdId, status, note = "") {
+      handleGoodDeliveryWebhook({
+        code: gdId,
+        status: status,
+        date_report: new Date().toISOString(),
+        note: note
+      });
+    };
+    
+    // Download PHP file
+    document.getElementById("download-php-file").addEventListener("click", async () => {
+      try {
+        const response = await fetch("sync_webhook_receiver.php");
+        const phpContent = await response.text();
+        
+        const blob = new Blob([phpContent], { type: "text/php" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sync_webhook_receiver.php";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        addLog("Fichier PHP téléchargé. Ouvrez-le et remplacez YOUR_COLIVRY_ACCESS_TOKEN par votre token.", "success");
+      } catch (error) {
+        addLog(`Erreur lors du téléchargement: ${error.message}. Le fichier peut être ouvert directement.`, "error");
+        window.open("sync_webhook_receiver.php", "_blank");
+      }
+    });
+
+    // Generate PHP file with current configuration
+    document.getElementById("generate-php-config").addEventListener("click", async () => {
+      if (!colivryToken) {
+        addLog("Veuillez d'abord vous connecter à Colivry pour générer le fichier avec votre token", "error");
+        return;
+      }
+      
+      try {
+        // Fetch the PHP file content
+        const response = await fetch("sync_webhook_receiver.php");
+        let phpContent = await response.text();
+        
+        // Replace the token placeholder
+        phpContent = phpContent.replace(
+          "const COLIVRY_ACCESS_TOKEN = 'YOUR_COLIVRY_ACCESS_TOKEN';",
+          `const COLIVRY_ACCESS_TOKEN = '${colivryToken}';`
+        );
+        
+        // Create download link
+        const blob = new Blob([phpContent], { type: "text/php" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sync_webhook_receiver.php";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        addLog("Fichier PHP généré avec votre token Colivry. Téléchargez-le et déployez-le sur votre serveur.", "success");
+      } catch (error) {
+        addLog(`Erreur lors de la génération: ${error.message}`, "error");
+      }
+    });
+
+    // Show/hide PHP instructions
+    document.getElementById("view-php-instructions").addEventListener("click", () => {
+      const instructions = document.getElementById("php-instructions");
+      instructions.style.display = instructions.style.display === "none" ? "block" : "none";
+    });
+    
+    addLog("Système initialisé. Configurez les mappings et connectez-vous à Colivry.", "info");
+  </script>
+</body>
+</html>

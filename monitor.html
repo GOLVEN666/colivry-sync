@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monitoring Colivry ↔ GoodDelivery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --primary: #29c76f;
+      --primary-dark: #22a85a;
+      --primary-light: rgba(41, 199, 111, 0.08);
+      --secondary: #3b82f6;
+      --secondary-light: rgba(59, 130, 246, 0.08);
+      --danger: #ef4444;
+      --danger-light: rgba(239, 68, 68, 0.08);
+      --text-dark: #0f172a;
+      --text-muted: #6b7280;
+      --bg: #0b1120;
+      --card-bg: #020617;
+      --border: #1e293b;
+      --code-bg: #020617;
+      --output-bg: #020617;
+      --output-text: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #172554, #020617 55%, #000000);
+      color: var(--output-text);
+      padding: 24px;
+    }
+
+    .layout {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #0f172a, #020617 55%);
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.75),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(16px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 span {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 0 0 4px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #e5e7eb;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+    }
+
+    .pill-secondary {
+      background: rgba(15, 23, 42, 0.7);
+      border-color: rgba(96, 165, 250, 0.7);
+    }
+
+    .pill-danger {
+      background: rgba(15, 23, 42, 0.7);
+      border-color: rgba(248, 113, 113, 0.7);
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: radial-gradient(circle at top left, #020617, #020617 60%);
+      padding: 9px 14px;
+      font-size: 13px;
+      color: var(--output-text);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
+      background: radial-gradient(circle at top left, #020617, #020617 60%);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #e5e7eb;
+      background: radial-gradient(circle at top left, #020617, #020617 60%);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      border-color: rgba(148, 163, 184, 1);
+      background: radial-gradient(circle at top left, #020617, #020617 80%);
+      transform: translateY(-0.5px);
+    }
+
+    .btn-primary {
+      border-color: rgba(34, 197, 94, 0.9);
+      background: radial-gradient(circle at top left, #15803d, #15803d 55%);
+    }
+
+    .btn-primary:hover {
+      border-color: #22c55e;
+      background: radial-gradient(circle at top left, #16a34a, #15803d 65%);
+    }
+
+    .btn-secondary {
+      border-color: rgba(59, 130, 246, 0.85);
+      background: radial-gradient(circle at top left, #1d4ed8, #1d4ed8 55%);
+    }
+
+    .btn-secondary:hover {
+      border-color: #60a5fa;
+      background: radial-gradient(circle at top left, #2563eb, #1d4ed8 65%);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .status-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.92));
+    }
+
+    .status-banner span {
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .status-ok {
+      background: rgba(22, 163, 74, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(22, 163, 74, 0.6);
+    }
+
+    .status-error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.6);
+    }
+
+    .status-pending {
+      background: rgba(234, 179, 8, 0.1);
+      color: #facc15;
+      border: 1px solid rgba(234, 179, 8, 0.7);
+    }
+
+    .code {
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+        monospace;
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      background: radial-gradient(circle at top left, #020617, #020617 55%);
+      color: #e5e7eb;
+      word-break: break-all;
+    }
+
+    .metrics {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      min-width: 90px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: radial-gradient(circle at top left, #020617, #020617 70%);
+      border: 1px solid rgba(30, 64, 175, 0.9);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .log-panel {
+      margin-top: 10px;
+      max-height: 340px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top left, #020617, #020617 60%);
+      border: 1px solid rgba(30, 64, 175, 0.9);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(30, 64, 175, 0.9);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .log-body {
+      padding: 8px 10px;
+      overflow-y: auto;
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+        monospace;
+      font-size: 11px;
+    }
+
+    .log-entry {
+      padding: 6px 6px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      border-left: 2px solid transparent;
+    }
+
+    .log-entry.info {
+      border-left-color: #38bdf8;
+    }
+
+    .log-entry.success {
+      border-left-color: #22c55e;
+    }
+
+    .log-entry.error {
+      border-left-color: #ef4444;
+    }
+
+    .log-meta {
+      display: inline-flex;
+      gap: 8px;
+      color: #6b7280;
+      margin-right: 8px;
+    }
+
+    .log-time {
+      color: #9ca3af;
+    }
+
+    .log-type {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 9px;
+    }
+
+    .run-list {
+      margin-top: 10px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .run-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(30, 64, 175, 0.8);
+      background: radial-gradient(circle at top left, #020617, #020617 70%);
+      font-size: 11px;
+      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .run-item {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .run-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .run-type {
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .run-status {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .run-status.completed {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #4ade80;
+      background: rgba(21, 128, 61, 0.2);
+    }
+
+    .run-status.failed {
+      border-color: rgba(248, 113, 113, 0.9);
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.25);
+    }
+
+    .run-status.running {
+      border-color: rgba(234, 179, 8, 0.9);
+      color: #facc15;
+      background: rgba(113, 63, 18, 0.3);
+    }
+
+    .run-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .run-counts {
+      font-size: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .badge-count span {
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left: Configuration & Controls -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1>
+            Colivry ↔ Agences
+            <span>Orchestrateur & Monitoring</span>
+          </h1>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+            Pilotage de bout-en-bout : bons de sortie → Agence (GoodDelivery/Youdel) → mise à jour des statuts Colivry.
+          </p>
+        </div>
+        <span class="pill">
+          <span class="pill-dot"></span>
+          Node.js Runtime
+        </span>
+      </div>
+
+      <div class="grid">
+        <div>
+          <h2>Configuration Colivry</h2>
+          <p style="font-size: 12px; color: var(--text-muted);">
+            Chargé automatiquement depuis <code class="code">.env</code> (voir <code class="code">README_SYNC.md</code>).
+          </p>
+          <div class="grid-2" style="margin-top: 10px;">
+            <div>
+              <label>API Base URL</label>
+              <div id="cv-base-url" class="code"></div>
+            </div>
+            <div>
+              <label>Access Token</label>
+              <div id="cv-token" class="code"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <h2>Configuration Agences</h2>
+          
+          <div style="margin-top: 10px; margin-bottom: 16px;">
+            <h3 style="font-size: 14px; margin: 0 0 8px;">GoodDelivery</h3>
+            <div class="grid-2" style="margin-top: 8px;">
+              <div>
+                <label>Form URL (Création Colis)</label>
+                <div id="gd-form-url" class="code"></div>
+              </div>
+              <div>
+                <label>API Base URL (optionnel)</label>
+                <div id="gd-api-url" class="code"></div>
+              </div>
+            </div>
+            <div id="gd-status" style="margin-top: 8px; font-size: 11px;"></div>
+          </div>
+          
+          <div style="margin-top: 10px;">
+            <h3 style="font-size: 14px; margin: 0 0 8px;">Youdel</h3>
+            <div class="grid-2" style="margin-top: 8px;">
+              <div>
+                <label>API Base URL</label>
+                <div id="youdel-api-url" class="code"></div>
+              </div>
+              <div>
+                <label>Pickup Add URL</label>
+                <div id="youdel-pickup-url" class="code"></div>
+              </div>
+            </div>
+            <div id="youdel-status" style="margin-top: 8px; font-size: 11px;"></div>
+          </div>
+        </div>
+
+        <div class="status-banner" id="config-status">
+          <span class="status-badge status-pending">CONFIG</span>
+          <span>Chargement de la configuration...</span>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <h2>Contrôle des Flux</h2>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+            Utilisez ces actions pour lancer manuellement les synchronisations et diagnostics.
+          </p>
+          
+          <div style="margin-bottom: 12px;">
+            <label>Agence de destination</label>
+            <select id="agency-select" style="width: 100%;">
+              <option value="gooddelivery">GoodDelivery</option>
+              <option value="youdel">Youdel</option>
+            </select>
+            <div id="agency-status" style="margin-top: 6px; font-size: 11px; color: var(--text-muted);"></div>
+          </div>
+          
+          <div class="grid-2">
+            <div>
+              <label>Flux Colivry → Agence</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button class="btn btn-primary" id="btn-sync-vouchers">
+                  Bons de sortie → Créer colis
+                </button>
+                <button class="btn" id="btn-preview-vouchers">
+                  Aperçu JSON
+                </button>
+              </div>
+            </div>
+            <div>
+              <label>Flux Statuts ↔ Colivry</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button class="btn btn-secondary" id="btn-fetch-orders">
+                  Charger /orders/all
+                </button>
+                <button class="btn" id="btn-webhook-doc">
+                  Webhook GoodDelivery
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Bons de sortie</div>
+            <div class="metric-value" id="metric-vouchers">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Colis Colivry</div>
+            <div class="metric-value" id="metric-orders">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Sync réussies</div>
+            <div class="metric-value" id="metric-sync-ok">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Sync échouées</div>
+            <div class="metric-value" id="metric-sync-ko">0</div>
+          </div>
+        </div>
+
+        <div class="status-banner" id="action-status" style="display:none;">
+          <span class="status-badge status-pending" id="action-status-label">RUN</span>
+          <span id="action-status-text"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Monitoring & Logs -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 style="font-size: 18px;">Monitoring temps réel</h2>
+          <p style="font-size: 12px; color: var(--text-muted);">
+            Historique des exécutions, journaux détaillés et flux webhook GoodDelivery.
+          </p>
+        </div>
+        <span class="pill pill-secondary" id="poll-indicator">
+          • Auto-refresh 5s
+        </span>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);">
+              DERNIÈRES EXÉCUTIONS
+            </span>
+            <button class="btn" id="btn-refresh-runs" style="font-size:11px;padding:5px 9px;">
+              Rafraîchir
+            </button>
+          </div>
+          <div class="run-list" id="run-list"></div>
+        </div>
+
+        <div class="log-panel">
+          <div class="log-header">
+            <span>LOG ÉVÈNEMENTS</span>
+            <button class="btn" id="btn-clear-log" style="font-size:10px;padding:3px 7px;">
+              Effacer
+            </button>
+          </div>
+          <div class="log-body" id="log-body"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const api = {
+      async getConfig() {
+        const res = await fetch('/api/config');
+        if (!res.ok) throw new Error('Erreur chargement config');
+        return res.json();
+      },
+      async getExitVouchers() {
+        const res = await fetch('/api/exit-vouchers');
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          const errorMsg = data.message || data.error || `Erreur ${res.status}: ${res.statusText}`;
+          const details = data.details ? ` (${JSON.stringify(data.details).substring(0, 150)})` : '';
+          throw new Error(`${errorMsg}${details}`);
+        }
+        return res.json();
+      },
+      async syncExitVouchers(agency = 'gooddelivery') {
+        const res = await fetch('/api/sync/exit-vouchers-to-agency', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ agency, page: 1, limit: 50 }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          // Try to extract detailed error message
+          const errorMsg = data.message || data.error || `Erreur ${res.status}: ${res.statusText}`;
+          const details = data.details ? ` (${String(data.details).substring(0, 200)})` : '';
+          const enhancedError = new Error(`${errorMsg}${details}`);
+          enhancedError.httpStatus = res.status;
+          enhancedError.details = data.details;
+          throw enhancedError;
+        }
+        return data;
+      },
+      async getColivryOrders() {
+        const res = await fetch('/api/colivry/orders?limit=100');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.message || data.error || `Erreur ${res.status}: ${res.statusText}`);
+        }
+        return data;
+      },
+      async getRuns() {
+        const res = await fetch('/api/monitor/runs');
+        if (!res.ok) throw new Error('Erreur chargement runs');
+        return res.json();
+      },
+    };
+
+    const logBody = document.getElementById('log-body');
+
+    function addLog(message, type = 'info') {
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      const now = new Date();
+      const ts = now.toLocaleTimeString('fr-FR', { hour12: false });
+      entry.innerHTML = `
+        <span class="log-meta">
+          <span class="log-time">${ts}</span>
+          <span class="log-type">${type.toUpperCase()}</span>
+        </span>
+        <span>${message}</span>
+      `;
+      logBody.prepend(entry);
+
+      while (logBody.children.length > 200) {
+        logBody.removeChild(logBody.lastChild);
+      }
+    }
+
+    function setConfigStatus(ok, msg) {
+      const banner = document.getElementById('config-status');
+      const badge = banner.querySelector('.status-badge');
+      const text = banner.querySelector('span:nth-child(2)');
+      banner.style.display = 'flex';
+      text.textContent = msg;
+      badge.classList.remove('status-pending', 'status-ok', 'status-error');
+      badge.classList.add(ok ? 'status-ok' : 'status-error');
+      badge.textContent = ok ? 'CONFIG OK' : 'CONFIG ERREUR';
+    }
+
+    function setActionStatus(state, msg) {
+      const banner = document.getElementById('action-status');
+      const badge = document.getElementById('action-status-label');
+      const text = document.getElementById('action-status-text');
+
+      if (!state) {
+        banner.style.display = 'none';
+        return;
+      }
+
+      banner.style.display = 'flex';
+      text.textContent = msg;
+      badge.classList.remove('status-pending', 'status-ok', 'status-error');
+
+      if (state === 'pending') {
+        badge.classList.add('status-pending');
+        badge.textContent = 'EN COURS';
+      } else if (state === 'ok') {
+        badge.classList.add('status-ok');
+        badge.textContent = 'OK';
+      } else if (state === 'error') {
+        badge.classList.add('status-error');
+        badge.textContent = 'ERREUR';
+      }
+    }
+
+    function updateMetrics({ vouchers = 0, orders = 0, syncOk = 0, syncKo = 0 }) {
+      document.getElementById('metric-vouchers').textContent = vouchers;
+      document.getElementById('metric-orders').textContent = orders;
+      document.getElementById('metric-sync-ok').textContent = syncOk;
+      document.getElementById('metric-sync-ko').textContent = syncKo;
+    }
+
+    function renderRuns(runs) {
+      const container = document.getElementById('run-list');
+      container.innerHTML = '';
+      runs.forEach((r) => {
+        const div = document.createElement('div');
+        div.className = 'run-item';
+        const status = r.status || 'info';
+        const processed = r.processed || 0;
+        const success = r.success || 0;
+        const failed = r.failed || 0;
+
+        div.innerHTML = `
+          <div>
+            <div class="run-top">
+              <span class="run-type">${r.type || 'run'}</span>
+              <span class="run-status ${status}">${status.toUpperCase()}</span>
+            </div>
+            <div class="run-meta">
+              <span>${new Date(r.timestamp).toLocaleString('fr-FR')}</span>
+              ${r.id ? `<span>ID: ${r.id.slice(0, 10)}...</span>` : ''}
+            </div>
+          </div>
+          <div>
+            <div class="run-counts">
+              <span class="badge-count">
+                <span>${processed}</span>
+                <span style="color:var(--text-muted);">traités</span>
+              </span>
+              <span class="badge-count">
+                <span style="color:#4ade80;">${success}</span>
+                <span style="color:var(--text-muted);">ok</span>
+              </span>
+              <span class="badge-count">
+                <span style="color:#fecaca;">${failed}</span>
+                <span style="color:var(--text-muted);">ko</span>
+              </span>
+            </div>
+            ${r.error ? `<div style="margin-top:4px;color:#fecaca;">${String(r.error).slice(0, 140)}</div>` : ''}
+          </div>
+        `;
+
+        container.appendChild(div);
+      });
+    }
+
+    function updateAgencyStatus(cfg) {
+      const agencySelect = document.getElementById('agency-select');
+      const selectedAgency = agencySelect.value;
+      
+      // Update GoodDelivery status
+      const gdStatus = document.getElementById('gd-status');
+      if (cfg.goodDelivery.enabled) {
+        gdStatus.textContent = '✓ Configuré';
+        gdStatus.style.color = '#4ade80';
+      } else {
+        gdStatus.textContent = '✗ Non configuré (GOODDELIVERY_FORM_URL manquant)';
+        gdStatus.style.color = '#fecaca';
+      }
+      
+      // Update Youdel status
+      const youdelStatus = document.getElementById('youdel-status');
+      if (cfg.youdel.enabled) {
+        youdelStatus.textContent = '✓ Configuré (API Key + ID présents)';
+        youdelStatus.style.color = '#4ade80';
+      } else {
+        youdelStatus.textContent = '✗ Non configuré (YOUDEL_API_KEY ou YOUDEL_API_ID manquant)';
+        youdelStatus.style.color = '#fecaca';
+      }
+      
+      // Update agency select based on availability
+      const gooddeliveryOption = agencySelect.querySelector('option[value="gooddelivery"]');
+      const youdelOption = agencySelect.querySelector('option[value="youdel"]');
+      
+      if (gooddeliveryOption) {
+        gooddeliveryOption.disabled = !cfg.goodDelivery.enabled;
+        gooddeliveryOption.textContent = `GoodDelivery${cfg.goodDelivery.enabled ? '' : ' (non configuré)'}`;
+      }
+      if (youdelOption) {
+        youdelOption.disabled = !cfg.youdel.enabled;
+        youdelOption.textContent = `Youdel${cfg.youdel.enabled ? '' : ' (non configuré)'}`;
+      }
+      
+      // Auto-select first available agency if current selection is disabled
+      if (agencySelect.options[agencySelect.selectedIndex].disabled) {
+        const firstEnabled = Array.from(agencySelect.options).find(opt => !opt.disabled);
+        if (firstEnabled) {
+          agencySelect.value = firstEnabled.value;
+        }
+      }
+    }
+
+    async function init() {
+      try {
+        const cfg = await api.getConfig();
+        document.getElementById('cv-base-url').textContent = cfg.colivry.baseUrl;
+        document.getElementById('cv-token').textContent = cfg.colivry.hasToken
+          ? '•••••••• (défini)'
+          : '— non défini —';
+        document.getElementById('gd-form-url').textContent = cfg.goodDelivery.formUrl || '—';
+        document.getElementById('gd-api-url').textContent = cfg.goodDelivery.apiBaseUrl || '—';
+        document.getElementById('youdel-api-url').textContent = cfg.youdel.apiBaseUrl || '—';
+        document.getElementById('youdel-pickup-url').textContent = cfg.youdel.pickupAddUrl || '—';
+        
+        updateAgencyStatus(cfg);
+
+        if (!cfg.colivry.hasToken) {
+          setConfigStatus(false, 'Token Colivry manquant. Définissez COLIVRY_ACCESS_TOKEN dans .env');
+          addLog('Token Colivry manquant', 'error');
+        } else {
+          setConfigStatus(true, 'Configuration chargée');
+          addLog('Configuration chargée', 'success');
+        }
+      } catch (e) {
+        setConfigStatus(false, e.message);
+        addLog(`Erreur chargement config: ${e.message}`, 'error');
+      }
+
+      try {
+        const [runs] = await Promise.all([api.getRuns()]);
+        renderRuns(runs);
+      } catch (e) {
+        addLog(`Erreur chargement runs: ${e.message}`, 'error');
+      }
+    }
+
+    document.getElementById('btn-sync-vouchers').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-sync-vouchers');
+      const agencySelect = document.getElementById('agency-select');
+      const selectedAgency = agencySelect.value;
+      const agencyName = selectedAgency === 'gooddelivery' ? 'GoodDelivery' : 'Youdel';
+      
+      btn.disabled = true;
+      setActionStatus('pending', `Synchronisation des bons de sortie vers ${agencyName}...`);
+      addLog(`Démarrage sync Bons de sortie → ${agencyName}`, 'info');
+
+      try {
+        const run = await api.syncExitVouchers(selectedAgency);
+        
+        if (run.failed > 0 && run.details) {
+          // Log failed items for debugging
+          const failedItems = run.details.filter(d => d.error);
+          failedItems.slice(0, 3).forEach(item => {
+            addLog(
+              `Échec: ${item.colivryKey || item.idIntern} - ${String(item.error).substring(0, 100)}`,
+              'error'
+            );
+          });
+          if (failedItems.length > 3) {
+            addLog(`... et ${failedItems.length - 3} autres échecs`, 'error');
+          }
+        }
+        
+        const agencyName = selectedAgency === 'gooddelivery' ? 'GoodDelivery' : 'Youdel';
+        setActionStatus('ok', `Sync vers ${agencyName} terminée. ${run.success} colis créés, ${run.failed} erreurs.`);
+        addLog(
+          `Sync Bons de sortie → ${agencyName} terminée: ${run.success} succès, ${run.failed} erreurs (traités: ${run.processed})`,
+          run.failed > 0 ? 'error' : 'success'
+        );
+
+        updateMetrics({
+          vouchers: run.details?.length ? new Set(run.details.map((d) => d.voucherKey)).size : 0,
+          orders: run.processed || 0,
+          syncOk: run.success || 0,
+          syncKo: run.failed || 0,
+        });
+
+        const runs = await api.getRuns();
+        renderRuns(runs);
+      } catch (e) {
+        // Try to extract detailed error message
+        let errorMsg = e.message || 'Erreur inconnue';
+        if (e.message && e.message.includes('details')) {
+          // If message contains details, show them
+          try {
+            const errorData = typeof e === 'object' ? e : {};
+            errorMsg = errorData.message || errorData.error || errorMsg;
+            if (errorData.details) {
+              const detailsStr = typeof errorData.details === 'string' 
+                ? errorData.details.substring(0, 200)
+                : JSON.stringify(errorData.details).substring(0, 200);
+              errorMsg += ` - ${detailsStr}`;
+            }
+          } catch (parseErr) {
+            // Keep original message if parsing fails
+          }
+        }
+        
+        const agencyName = selectedAgency === 'gooddelivery' ? 'GoodDelivery' : 'Youdel';
+        setActionStatus('error', errorMsg.length > 150 ? errorMsg.substring(0, 150) + '...' : errorMsg);
+        addLog(`Erreur sync Bons de sortie → ${agencyName}: ${errorMsg}`, 'error');
+        
+        // Log detailed error if available
+        console.error('Sync error details:', {
+          message: errorMsg,
+          httpStatus: e.httpStatus,
+          details: e.details,
+          fullError: e,
+        });
+      } finally {
+        setTimeout(() => setActionStatus(null, ''), 4500);
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-preview-vouchers').addEventListener('click', async () => {
+      try {
+        const data = await api.getExitVouchers();
+        const count = Array.isArray(data.data) ? data.data.length : 0;
+        document.getElementById('metric-vouchers').textContent = count;
+        addLog(`Prévisualisation: ${count} bons de sortie chargés (exit-vouchers)`, 'info');
+        console.log('Exit vouchers preview:', data);
+        alert(`Prévisualisation en console (${count} bons de sortie). Ouvrez la console dev.`);
+      } catch (e) {
+        addLog(`Erreur chargement exit-vouchers: ${e.message}`, 'error');
+      }
+    });
+
+    document.getElementById('btn-fetch-orders').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-fetch-orders');
+      btn.disabled = true;
+      addLog('Chargement /orders/all depuis Colivry...', 'info');
+      try {
+        const data = await api.getColivryOrders();
+        const count = Array.isArray(data.data) ? data.data.length : 0;
+        document.getElementById('metric-orders').textContent = count;
+        addLog(`Colivry /orders/all → ${count} commandes chargées`, 'success');
+        console.log('Colivry orders/all:', data);
+      } catch (e) {
+        addLog(`Erreur /orders/all: ${e.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-webhook-doc').addEventListener('click', () => {
+      const agencySelect = document.getElementById('agency-select');
+      const selectedAgency = agencySelect.value;
+      const agencyName = selectedAgency === 'gooddelivery' ? 'GoodDelivery' : 'Youdel';
+      
+      addLog(
+        `Webhook ${agencyName}: POST /webhook/${selectedAgency} avec { code, status, date_report, note }`,
+        'info'
+      );
+      alert(
+        `Webhook ${agencyName}:\n\n` +
+          `URL: http://localhost:${location.port || '4000'}/webhook/${selectedAgency}\n` +
+          'Méthode: POST\n' +
+          'Body JSON: { "code": "CLV-...", "status": "Livré", "date_report": "...", "note": "..." }'
+      );
+    });
+
+    // Agency selector change handler
+    document.getElementById('agency-select').addEventListener('change', async () => {
+      try {
+        const cfg = await api.getConfig();
+        updateAgencyStatus(cfg);
+        const selectedAgency = document.getElementById('agency-select').value;
+        const agencyName = selectedAgency === 'gooddelivery' ? 'GoodDelivery' : 'Youdel';
+        addLog(`Agence sélectionnée: ${agencyName}`, 'info');
+      } catch (e) {
+        addLog(`Erreur mise à jour agence: ${e.message}`, 'error');
+      }
+    });
+
+    document.getElementById('btn-refresh-runs').addEventListener('click', async () => {
+      try {
+        const runs = await api.getRuns();
+        renderRuns(runs);
+        addLog('Liste des exécutions rafraîchie', 'info');
+      } catch (e) {
+        addLog(`Erreur rafraîchissement runs: ${e.message}`, 'error');
+      }
+    });
+
+    document.getElementById('btn-clear-log').addEventListener('click', () => {
+      logBody.innerHTML = '';
+      addLog('Journal effacé', 'info');
+    });
+
+    // Auto-polling of runs for live monitoring
+    setInterval(async () => {
+      try {
+        const runs = await api.getRuns();
+        renderRuns(runs);
+      } catch {
+        // ignore polling errors
+      }
+    }, 5000);
+
+    init();
+  </script>
+</body>
+</html>
+
+
